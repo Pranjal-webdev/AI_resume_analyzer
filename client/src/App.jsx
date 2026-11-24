@@ -7,6 +7,7 @@ import Login from "./Login";
 import Register from "./Register";
 import ProtectedRoute from "./ProtectedRoute";
 import ForgotPassword from "./ForgotPassword";
+import ResetPassword from "./ResetPassword";
 
 function LoginPage() {
   const navigate = useNavigate();
@@ -27,6 +28,7 @@ function App() {
 
         <Route path="/login" element={<LoginPage />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password/:token" element={<ResetPassword />}/>
         <Route path="/register" element={<Register />} />
 
         <Route element={<ProtectedRoute />}>
