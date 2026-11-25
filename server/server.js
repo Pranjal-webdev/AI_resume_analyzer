@@ -405,6 +405,71 @@ Do not invent qualifications or experience.
 });
 
 
+app.post("/api/auth/forgot-password", async (req, res) => {
+  try {
+    const { email } = req.body;
+
+    if (!email) {
+      return res.status(400).json({
+        message: "Email is required",
+      });
+    }
+
+    const user = await User.findOne({
+      email: email.toLowerCase().trim(),
+    });
+
+    if (!user) {
+      return res.status(200).json({
+        message: "If an account exists, a reset link has been sent.",
+      });
+    }
+
+    const resetToken = crypto.randomBytes(32).toString("hex");
+
+    user.resetPasswordToken = crypto
+      .createHash("sha256")
+      .update(resetToken)
+      .digest("hex");
+
+    user.resetPasswordExpires = Date.now() + 15 * 60 * 1000;
+
+    await user.save();
+
+    const resetLink = `${process.env.FRONTEND_URL}/reset-password/${resetToken}`;
+
+    await transporter.sendMail({
+      from: process.env.EMAIL_USER,
+      to: user.email,
+      subject: "Reset Your Resume Analyzer Password",
+      html: `
+                <h2>Password Reset Request</h2>
+                <p>Click the button below to reset your password.</p>
+                <a href="${resetLink}"
+                   style="padding: 12px 20px; background: #2563eb;
+                   color: white; text-decoration: none; border-radius: 5px;">
+                   Reset Password
+                </a>
+                <p>This link will expire in 15 minutes.</p>
+                <p>If you did not request this, please ignore this email.</p>
+            `,
+    });
+
+    res.status(200).json({
+      message: "If an account exists, a reset link has been sent.",
+    });
+
+  } catch (error) {
+    console.error("Forgot Password Error:", error);
+
+    res.status(500).json({
+      message: "Unable to send reset email. Please try again.",
+    });
+  }
+});
+
+
+
 app.use((err, req, res, next) => {
   if (err instanceof multer.MulterError && err.code === "LIMIT_FILE_SIZE") {
     return res.status(400).json({
