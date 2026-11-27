@@ -9,6 +9,7 @@ import jwt from "jsonwebtoken";
 import authMiddleware from "./middleware/authMiddleware.jsx";
 import nodemailer from "nodemailer";
 import crypto from "crypto";
+import Analysis from "./models/Analysis.js";
 
 dotenv.config();
 
@@ -524,6 +525,64 @@ app.post("/api/auth/reset-password/:token", async (req, res) => {
 });
 
 
+app.post("/api/resume/history", authMiddleware, async (req, res) => {
+    try {
+        const {
+            fileName,
+            jobDescription,
+            analysis,
+        } = req.body;
+
+        if (!fileName || !jobDescription || !analysis) {
+            return res.status(400).json({
+                message: "Required analysis details are missing",
+            });
+        }
+
+        const savedAnalysis = await Analysis.create({
+            user: req.userId,
+            fileName,
+            jobDescription,
+            score: analysis.score,
+            matchedSkills: analysis.matchedSkills || [],
+            missingSkills: analysis.missingSkills || [],
+            suggestions: analysis.suggestions || [],
+        });
+
+        res.status(201).json({
+            message: "Analysis saved successfully",
+            analysis: savedAnalysis,
+        });
+
+    } catch (error) {
+        console.error("Save History Error:", error);
+
+        res.status(500).json({
+            message: "Unable to save analysis",
+        });
+    }
+});
+
+
+app.get("/api/resume/history", authMiddleware, async (req, res) => {
+    try {
+        const history = await Analysis.find({
+            user: req.userId,
+        }).sort({ createdAt: -1 });
+
+        res.status(200).json({
+            message: "History fetched successfully",
+            history,
+        });
+
+    } catch (error) {
+        console.error("Fetch History Error:", error);
+
+        res.status(500).json({
+            message: "Unable to fetch history",
+        });
+    }
+});
 
 
 app.use((err, req, res, next) => {
