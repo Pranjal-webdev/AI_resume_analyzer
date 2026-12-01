@@ -95,6 +95,32 @@ function UploadResume() {
         );
       }
 
+      const token = localStorage.getItem("token");
+
+      const historyResponse = await fetch(
+        "http://localhost:5000/api/resume/history",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            fileName: file.name,
+            jobDescription,
+            analysis,
+          }),
+        }
+      );
+
+      const historyData = await historyResponse.json();
+
+      if (!historyResponse.ok) {
+        throw new Error(
+          historyData.message || "Failed to save analysis history"
+        );
+      }
+
       navigate("/results", {
         state: {
           resumeText: uploadData.text,

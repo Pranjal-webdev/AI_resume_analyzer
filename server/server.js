@@ -6,7 +6,7 @@ import { PDFParse } from "pdf-parse";
 import { GoogleGenAI } from "@google/genai";
 import User from "./models/User.js";
 import jwt from "jsonwebtoken";
-import authMiddleware from "./middleware/authMiddleware.jsx";
+import authMiddleware from "./middleware/authMiddleware.js";
 import nodemailer from "nodemailer";
 import crypto from "crypto";
 import Analysis from "./models/Analysis.js";
