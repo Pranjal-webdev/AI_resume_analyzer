@@ -10,6 +10,7 @@ import authMiddleware from "./middleware/authMiddleware.js";
 import nodemailer from "nodemailer";
 import crypto from "crypto";
 import Analysis from "./models/Analysis.js";
+import mongoose from "mongoose";
 
 dotenv.config();
 
