@@ -50,6 +50,8 @@ function UploadResume() {
 
     try {
 
+      const token = localStorage.getItem("token");
+
       const formData = new FormData();
       formData.append("resume", file);
 
@@ -94,8 +96,6 @@ function UploadResume() {
           analysisData.message || "Resume analysis failed."
         );
       }
-
-      const token = localStorage.getItem("token");
 
       const historyResponse = await fetch(
         "http://localhost:5000/api/resume/history",

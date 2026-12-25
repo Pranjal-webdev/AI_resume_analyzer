@@ -1,6 +1,6 @@
 import { useState } from "react";
 import axios from "axios";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 const Login = ({ onRegister, onLoginSuccess }) => {
 
@@ -8,6 +8,7 @@ const Login = ({ onRegister, onLoginSuccess }) => {
     const [password, setPassword] = useState("");
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
+    const navigate = useNavigate();
 
 
     const handleLogin = async (e) => {
