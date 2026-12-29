@@ -30,6 +30,9 @@ function Home() {
           <Link to="/upload" className="nav-btn">
             Get Started
           </Link>
+          <Link to="/profile" className="nav-btn">
+            My Profile
+          </Link>
           <button
             onClick={handleLogout}
             className="nav-btn"

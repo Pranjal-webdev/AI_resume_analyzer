@@ -8,6 +8,7 @@ import Register from "./Register";
 import ProtectedRoute from "./ProtectedRoute";
 import ForgotPassword from "./ForgotPassword";
 import ResetPassword from "./ResetPassword";
+import Profile from "./Profile";
 
 function LoginPage() {
   const navigate = useNavigate();
@@ -36,6 +37,7 @@ function App() {
           <Route path="/upload" element={<UploadResume />} />
           <Route path="/results" element={<AnalysisResult />} />
           <Route path="/history" element={<History />} />
+          <Route path="/profile" element={<Profile />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />

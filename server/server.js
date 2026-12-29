@@ -170,6 +170,37 @@ app.post("/api/auth/login", async (req, res) => {
 });
 
 
+
+app.get("/api/auth/profile", authMiddleware, async (req, res) => {
+  try {
+    const user = await User.findById(req.userId).select("-password -passwordResetToken -passwordResetExpires -resetPasswordToken -resetPasswordExpires");
+
+    if (!user) {
+      return res.status(404).json({
+        message: "User not found",
+      });
+    }
+
+    res.status(200).json({
+      message: "Profile fetched successfully",
+      user: {
+        _id: user._id,
+        name: user.name,
+        email: user.email,
+        createdAt: user.createdAt,
+      },
+    });
+
+  } catch (error) {
+    console.error("Profile Fetch Error:", error);
+
+    res.status(500).json({
+      message: "Unable to fetch profile",
+    });
+  }
+});
+
+
 const storage = multer.memoryStorage();
 
 const upload = multer({
