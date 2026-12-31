@@ -201,6 +201,64 @@ app.get("/api/auth/profile", authMiddleware, async (req, res) => {
 });
 
 
+app.put("/api/auth/profile", authMiddleware, async (req, res) => {
+  try {
+    const { name, email } = req.body;
+
+    if (!name || !email) {
+      return res.status(400).json({
+        message: "Name and email are required.",
+      });
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+
+    const existingUser = await User.findOne({
+      email: normalizedEmail,
+      _id: { $ne: req.userId },
+    });
+
+    if (existingUser) {
+      return res.status(409).json({
+        message: "Email already registered.",
+      });
+    }
+
+    const user = await User.findByIdAndUpdate(
+      req.userId,
+      {
+        name: name.trim(),
+        email: normalizedEmail,
+      },
+      { new: true, runValidators: true }
+    ).select("-password");
+
+    if (!user) {
+      return res.status(404).json({
+        message: "User not found.",
+      });
+    }
+
+    res.status(200).json({
+      message: "Profile updated successfully!",
+      user: {
+        _id: user._id,
+        name: user.name,
+        email: user.email,
+        createdAt: user.createdAt,
+      },
+    });
+
+  } catch (error) {
+    console.error("Profile Update Error:", error);
+
+    res.status(500).json({
+      message: "Unable to update profile.",
+    });
+  }
+});
+
+
 const storage = multer.memoryStorage();
 
 const upload = multer({
